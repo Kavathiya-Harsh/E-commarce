@@ -1,0 +1,5 @@
+import { Schema, model, models } from "mongoose";
+import { orderStatuses } from "@/lib/order-status";
+
+const orderSchema = new Schema({ orderNumber: { type: String, required: true, unique: true }, user: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true }, items: [{ product: { type: Schema.Types.ObjectId, ref: "Product", required: true }, name: String, image: String, price: Number, variant: String, quantity: Number }], shippingAddress: { fullName: String, phone: String, addressLine: String, city: String, state: String, pincode: String }, subtotal: Number, shippingFee: Number, total: Number, paymentMethod: { type: String, enum: ["COD"], default: "COD" }, status: { type: String, enum: orderStatuses, default: "PENDING", index: true }, statusHistory: [{ status: { type: String, enum: orderStatuses }, changedBy: { type: Schema.Types.ObjectId, ref: "User" }, role: { type: String, enum: ["USER", "ADMIN"] }, note: String, changedAt: { type: Date, default: Date.now } }], deliveredAt: Date }, { timestamps: true });
+export const Order = models.Order ?? model("Order", orderSchema);
